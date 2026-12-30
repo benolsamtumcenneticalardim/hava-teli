@@ -1,0 +1,19 @@
+import { Sahne, DIZILER, notaya, hamNota, kesis, uz, notaAdi, frekans } from '../docs/tel.js'; import { telSesi } from '../docs/ses.js'; import assert from 'node:assert';
+const el = (x, y, c) => { const n = Array.from({ length: 21 }, () => ({ x, y: y + .1 })); n[0] = { x, y: y + .25 }; n[9] = { x, y: y + .08 }; n[5] = { x: x - .04, y: y + .08 }; n[17] = { x: x + .06, y: y + .1 }; if (c) { n[4] = { x: x - .005, y }; n[8] = { x: x + .005, y }; for (const i of [12, 16, 20]) n[i] = { x: x + .03, y: y + .1 }; } else { n[4] = { x: x - .1, y: y + .1 }; n[8] = { x, y }; n[12] = { x: x + .02, y: y - .01 }; n[16] = { x: x + .04, y }; n[20] = { x: x + .06, y: y + .02 }; } return n; };
+let t = 0; const s = new Sahne(), ol = []; const k = (...e) => { t += 33; const o = s.guncelle(e, t); ol.push(...o); return o; }, say = x => ol.filter(o => o.tip === x).length;
+for (let i = 0; i < 5; i++) k(el(.5, .5), el(.8, .5)); assert.equal(s.teller.length, 0);
+for (let i = 0; i < 6; i++) k(el(.5, .5, 1), el(.8, .5, 1)); assert.equal(s.teller.length, 1);
+for (let i = 0; i <= 15; i++) k(el(.5 - i * .02, .5, 1), el(.8 + i * .02, .5, 1)); assert(say('nota') > 4); const L = uz(s.teller[0].a, s.teller[0].b); assert(Math.abs(L - .9) < .01);
+for (let i = 0; i < 5; i++) k(el(.2, .5, 1), el(1.1, .5, 1)); for (let i = 0; i < 8; i++) k(el(.2, .5), el(1.1, .5)); assert.equal(say('birak'), 2); assert.equal(say('cal'), 0, 'birakirken calmamali'); assert(Math.abs(uz(s.teller[0].a, s.teller[0].b) - .9) < .01, 'birakinca kaymamali');
+for (let i = 0; i < 10; i++) k(el(.6, .8)); assert.equal(say('cal'), 0); for (let i = 0; i < 6; i++) k(el(.6, .8 - i * .12)); assert.equal(say('cal'), 1, 'bir gecis bir ses');
+for (let i = 0; i < 40; i++) k(el(.6, .5 + (i % 2 ? .004 : -.004))); const c1 = say('cal'); for (let i = 0; i < 40; i++) k(el(.6, .5 + (i % 2 ? .004 : -.004))); assert.equal(say('cal'), c1, 'duran parmak calmaz');
+for (let i = 0; i < 12; i++) k(); k(el(.6, .8)); k(el(.6, .8)); t += 150; const o = k(el(.6, .3)); assert(o.some(x => x.tip === 'cal'), 'kareler kacsa da hizli vurus calar');
+for (let i = 0; i < 12; i++) k(); for (let i = 0; i < 3; i++) k(el(1.1, .5, 1)); assert(s.eller[0].tut?.uc); const n0 = s.teller[0].nota; for (let i = 0; i < 12; i++) k(el(1.1 - i * .04, .5, 1)); assert(s.teller[0].nota > n0, 'kisalinca incelir'); assert.equal(s.teller.length, 1);
+for (let i = 0; i < 12; i++) k(el(.66 - i * .04, .5, 1)); for (let i = 0; i < 4; i++) k(el(.22, .5, 1)); for (let i = 0; i < 3; i++) k(el(.22, .5)); assert.equal(s.teller.length, 0, 'uclar birlesince silinir');
+assert(Math.abs(hamNota(.4) - hamNota(.8) - 12) < 1e-9); for (const d of Object.values(DIZILER)) for (let l = .1; l < 1.3; l += .01) assert(d.includes(notaya(l, d) % 12));
+assert.equal(kesis({ x: 0, y: -1 }, { x: 0, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }), .5); assert.equal(kesis({ x: 2, y: -1 }, { x: 2, y: 1 }, { x: -1, y: 0 }, { x: 1, y: 0 }), -1);
+let enk = 0, ms = 0; for (const m of [45, 52, 57, 60, 64, 69, 76, 84]) { const f = frekans(m), a = performance.now(), { y, oran } = telSesi(f, 48000, .3, .7); ms = Math.max(ms, performance.now() - a);
+  const g = q => { let r = 0, i = 0; for (let j = 4800; j < 52800; j++) { const w = .5 - .5 * Math.cos(2 * Math.PI * (j - 4800) / 48000), z = 2 * Math.PI * q * j / 48000; r += w * y[j] * Math.cos(z); i += w * y[j] * Math.sin(z); } return Math.hypot(r, i); };
+  let b = 0, bc = 0; for (let ce = -40; ce <= 40; ce += 1) { const G = g(f / oran * 2 ** (ce / 1200)); if (G > b) { b = G; bc = ce; } } enk = Math.max(enk, Math.abs(bc)); assert(y.every(Number.isFinite)); }
+assert(enk <= 3, 'akort ' + enk); { const z = new Sahne(); z.teller.push({ a: { x: .2, y: .5 }, b: { x: 1, y: .5 } }); z.olcekle(.5, 2); assert.deepEqual(z.teller[0], { a: { x: .1, y: 1 }, b: { x: .5, y: 1 } }); }
+console.log(`mantik gecti; akort hatasi en cok ${enk} sent; ses hazirlama ${ms.toFixed(1)} ms`);

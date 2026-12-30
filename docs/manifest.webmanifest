@@ -1,0 +1,25 @@
+{
+ "name": "Hava Teli",
+ "short_name": "Hava Teli",
+ "description": "Ellerinle havada tel ger, parmağınla çal.",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "background_color": "#0b0d0e",
+ "theme_color": "#0b0d0e",
+ "lang": "tr",
+ "icons": [
+  {
+   "src": "ikon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "ikon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ]
+}
